@@ -1,4 +1,3 @@
-
 from dataclasses import dataclass
 from bakery import assert_equal
 from drafter import *
@@ -502,10 +501,13 @@ def index(state: State) -> Page:
         Text("- Classifying reaction energy"),
 
         Button(
-            "Start Calculator",
+            "Stoichiometry Calculator",
             reaction_setup
         ),
 
+        Text("Choose stoichiometry to check a balanced equation, calculate yields, and review reactant details. Choose thermochemistry to classify a reaction using its enthalpy."),
+        Text("Use these tools to check homework or compare expected and measured yields in a chemistry lab."),
+        Button("Thermochemistry Calculator", thermochemistry),
         Button(
             "Learn More",
             learn_more
@@ -544,6 +546,8 @@ def reaction_setup(state: State) -> Page:
 
         Text("2H2 + O2 -> 2H2O"),
 
+        Text("Reactants are on the left; products are on the right. Coefficients are the numbers before each formula."),
+        Text("Enter an already balanced equation using supported element symbols. Parentheses and ionic charges are not supported."),
         TextBox("equation", state.equation),
 
         Button(
@@ -700,6 +704,7 @@ def reactant_input(state: State) -> Page:
         ),
 
         Text("Example: 10.5"),
+        Text("Mass is measured in grams (g). Do not enter moles or units in the box."),
 
         TextBox("mass", "", "number"),
 
@@ -944,6 +949,8 @@ def results(state: State) -> Page:
         ),
 
         Text(state.result),
+        Text("How the calculation works: grams / molar mass (g/mol) = moles. Divide each reactant's moles by its coefficient; the smallest ratio determines the limiting reactant. Multiply that ratio by the product coefficient and product molar mass to get theoretical yield in grams."),
+        Text("Percent yield = actual yield / theoretical yield × 100."),
 
         Button(
             "View Reactant Details",
@@ -1080,10 +1087,9 @@ def thermochemistry(state: State) -> Page:
             save_energy
         ),
 
-        Button(
-            "Back to Results",
-            results
-        )
+        Text("No chemical equation or reactant masses are required for this tool. Example: -50 kJ/mol is exothermic (releases heat)."),
+        *([Button("Back to Results", results)] if state.result else []),
+        Button("Home", index)
     ])
 
 
@@ -1138,10 +1144,9 @@ def save_energy(
                 + classification
             ),
 
-            Button(
-                "Back to Results",
-                results
-            )
+            Button("Classify Another Reaction", thermochemistry),
+            *([Button("Back to Results", results)] if state.result else []),
+            Button("Home", index)
         ])
 
     except ValueError:
@@ -1182,6 +1187,10 @@ def learn_more(state: State) -> Page:
     return Page(state, [
         Header("Learn More About Chemistry"),
 
+        Header("How to Use the Website"),
+        Text("For stoichiometry, enter a balanced equation, enter each starting mass in grams, then enter the actual product yield. Review the results and reactant details."),
+        Text("For thermochemistry, open the calculator directly from Home and enter Delta H in kJ/mol of reaction."),
+        Text("This tool checks balancing but does not automatically balance equations. It calculates the yield of the first listed product and supports simple formulas without parentheses or ionic charges."),
         Header("Balanced Equations"),
 
         Text(
@@ -1217,6 +1226,8 @@ def learn_more(state: State) -> Page:
             "from a chemical reaction."
         ),
 
+        Header("Actual Yield"),
+        Text("Actual yield is the amount of product collected in a real experiment, measured in grams."),
         Header("Percent Yield"),
 
         Text(
